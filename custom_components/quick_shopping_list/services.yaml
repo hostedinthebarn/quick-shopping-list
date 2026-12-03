@@ -1,0 +1,307 @@
+add_item:
+  name: Add Item
+  description: Add a shopping list item.
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    quantity:
+      selector:
+        text:
+    notes:
+      selector:
+        text:
+          multiline: true
+    source:
+      selector:
+        text:
+    voice_transcript:
+      selector:
+        text:
+          multiline: true
+    tags:
+      selector:
+        object:
+    product_id:
+      description: >-
+        Optional link to a pantry_inventory Product. Set by the pantry when it
+        pushes a restock; leave empty for ordinary items.
+      selector:
+        text:
+    gtin:
+      name: Barcode
+      description: >-
+        The retail barcode, when one is known. Used only to fetch an exact
+        product picture from Open Food Facts instead of guessing from the name.
+      example: "00643843806004"
+      selector:
+        text:
+    store:
+      name: Store
+      description: >-
+        Which store's list this belongs to. Replaces the old convention of
+        passing the store as the first tag; that tag is still written for now so
+        an older build keeps working.
+      example: Walmart
+      selector:
+        select:
+          custom_value: true
+          options: [All, DIY, Lowes, Costco, Walmart, HEB]
+    department:
+      name: Department
+      description: >-
+        Where in the store this sits, as a department slug. A department is a
+        PLACE, not a food category - jam is bread_spreads because that is where
+        it is shelved, not condiments_sauces. Empty means not yet classified,
+        which is different from "other". An unknown slug is refused.
+      example: bread_spreads
+      selector:
+        select:
+          options: [produce, bakery, bread_spreads, deli, meat_seafood,
+                    dairy_eggs, breakfast_cereal, coffee_tea, canned_dry,
+                    condiments_sauces, baking_spices, snacks, beverages,
+                    alcohol, frozen, household_paper, health_beauty, pet,
+                    tools_hardware, lumber_building, paint_sundries, electrical,
+                    plumbing, garden_outdoor, automotive, office_stationery,
+                    other]
+
+update_item:
+  name: Update Item
+  description: Update an existing shopping list item.
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    quantity:
+      selector:
+        text:
+    notes:
+      selector:
+        text:
+          multiline: true
+    status:
+      selector:
+        select:
+          options:
+            - active
+            - purchased
+    voice_transcript:
+      selector:
+        text:
+          multiline: true
+    tags:
+      selector:
+        object:
+    store:
+      name: Store
+      description: >-
+        Which store's list this belongs to. Replaces the old convention of
+        passing the store as the first tag; that tag is still written for now so
+        an older build keeps working.
+      example: Walmart
+      selector:
+        select:
+          custom_value: true
+          options: [All, DIY, Lowes, Costco, Walmart, HEB]
+    department:
+      name: Department
+      description: >-
+        Where in the store this sits, as a department slug. A department is a
+        PLACE, not a food category - jam is bread_spreads because that is where
+        it is shelved, not condiments_sauces. Empty means not yet classified,
+        which is different from "other". An unknown slug is refused.
+      example: bread_spreads
+      selector:
+        select:
+          options: [produce, bakery, bread_spreads, deli, meat_seafood,
+                    dairy_eggs, breakfast_cereal, coffee_tea, canned_dry,
+                    condiments_sauces, baking_spices, snacks, beverages,
+                    alcohol, frozen, household_paper, health_beauty, pet,
+                    tools_hardware, lumber_building, paint_sundries, electrical,
+                    plumbing, garden_outdoor, automotive, office_stationery,
+                    other]
+
+mark_purchased:
+  name: Mark Purchased
+  description: Mark a shopping list item as purchased.
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+
+mark_active:
+  name: Mark Active
+  description: Mark a shopping list item as active.
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+
+snooze_item:
+  name: Snooze Item
+  description: >-
+    Hide an active shopping list item for a while - 24 hours unless told
+    otherwise. It stays on the list and comes back on its own.
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    hours:
+      required: false
+      default: 24
+      selector:
+        number:
+          min: 0.25
+          max: 336
+          step: 0.25
+          unit_of_measurement: h
+
+unsnooze_item:
+  name: Unsnooze Item
+  description: Bring a snoozed shopping list item back onto the list now.
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+
+delete_item:
+  name: Delete Item
+  description: Delete one shopping list item.
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+
+clear_purchased:
+  name: Clear Purchased
+  description: Remove all purchased items from the shopping list.
+
+start_capture_session:
+  name: Start Capture Session
+  description: Start or extend Assist shopping-list capture mode.
+  fields:
+    conversation_id:
+      selector:
+        text:
+    source:
+      selector:
+        text:
+    target_tag:
+      selector:
+        text:
+
+stop_capture_session:
+  name: Stop Capture Session
+  description: Stop Assist shopping-list capture mode.
+  fields:
+    conversation_id:
+      selector:
+        text:
+    reason:
+      selector:
+        text:
+
+list_items:
+  name: List items
+  description: >-
+    Return shopping list items, optionally filtered. Added so pantry_inventory
+    can find an item by product_id to avoid duplicate pushes and to mark it
+    purchased when stock is scanned back in.
+  fields:
+    product_id:
+      description: Only items linked to this pantry Product.
+      selector:
+        text:
+    status:
+      selector:
+        select:
+          options: [active, purchased]
+
+classify_unsorted:
+  name: Classify unsorted
+  description: >-
+    Run the keyword classifier over items that have no department yet. Only ever
+    FILLS IN a blank - it never overwrites a department you set, so it is safe to
+    run repeatedly, and worth re-running whenever the keyword dictionary learns
+    new words. `updated_at` is deliberately left alone: this is a backfill, not
+    an edit. Call with response data requested to see what it did.
+  fields:
+    include_purchased:
+      description: >-
+        Also sweep purchased history, not just the active list. Off by default.
+      selector:
+        boolean:
+    dry_run:
+      description: Report what WOULD change without writing anything.
+      selector:
+        boolean:
+
+list_grouped:
+  name: List grouped
+  description: >-
+    Active items for one store, bucketed by department and ordered by that
+    store's walk order, with anything unclassified in a final Unsorted group.
+    This is the same call the panel makes, so a readout and the screen can never
+    disagree. Call with response data requested.
+  fields:
+    store:
+      description: Which store's list to walk. Defaults to All.
+      example: Walmart
+      selector:
+        select:
+          custom_value: true
+          options: [All, DIY, Lowes, Costco, Walmart, HEB]
+
+set_walk_order:
+  name: Set walk order
+  description: >-
+    Replace one store's department sequence - the order the grouped list is
+    presented in. A PARTIAL order is fine and expected: a store lists only the
+    departments it actually has, and anything left out still renders at the end
+    beside the unclassified rather than disappearing. An empty list restores the
+    built-in seed for that store. Unknown slugs are refused, not dropped.
+  fields:
+    store:
+      required: true
+      description: The store this order belongs to.
+      example: Walmart
+      selector:
+        select:
+          custom_value: true
+          options: [All, DIY, Lowes, Costco, Walmart, HEB]
+    departments:
+      required: true
+      description: >-
+        Department slugs, front of store to back. Every seeded order is an
+        UNVERIFIED guess - correct them from real trips.
+      example: '["produce", "bakery", "deli"]'
+      selector:
+        object:
+
+refresh_images:
+  name: Refresh Pictures
+  description: >-
+    Look up a picture for every item that has none. Items added before pictures
+    existed have no library entry, and nothing else goes looking for them. Runs
+    throttled and in the background; safe to run repeatedly, since an item that
+    already has a picture, or that has already been searched for without
+    success, is skipped.
+  fields:
+    include_purchased:
+      name: Include purchased
+      description: >-
+        Also fill in pictures for the purchased archive, so the history reads
+        the same as the list.
+      default: false
+      selector:
+        boolean:

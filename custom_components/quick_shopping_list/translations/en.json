@@ -1,0 +1,28 @@
+{
+  "config": {
+    "flow_title": "Quick Shopping List",
+    "step": {
+      "user": {
+        "title": "Configure Quick Shopping List",
+        "description": "Set up the Quick Shopping List integration.",
+        "data": {
+          "admin_only": "Restrict panel to admins only",
+          "sidebar_title": "The name shown in the sidebar for this integration."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only a single instance of Quick Shopping List is allowed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "admin_only": "Restrict panel to admins only",
+          "sidebar_title": "The name shown in the sidebar for this integration."
+        }
+      }
+    }
+  }
+}
