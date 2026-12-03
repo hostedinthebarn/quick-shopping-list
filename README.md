@@ -11,6 +11,8 @@ A shopping list for Home Assistant that sorts itself into the order you walk the
 
 It works alone, or with [Pantry Inventory](https://github.com/hostedinthebarn/pantry-inventory), which adds items as they run low.
 
+**Where this is going:** the plan is for this list to become part of Pantry Inventory, as its built-in shopping list. When that ships, this repo will be archived and point there.
+
 ## Install
 
 In HACS, add `https://github.com/hostedinthebarn/quick-shopping-list` as a custom repository (type: Integration), install it and restart Home Assistant. Then go to Settings > Devices & services > Add integration > Quick Shopping List.
